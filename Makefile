@@ -1,46 +1,43 @@
-NAME = push_swap
-CC = cc
-CFLAGS = -Wall -Wextra -Werror
-RM = rm -f
-LIBFT_DIR = libft
-LIBFT = $(LIBFT_DIR)/libft.a
+NAME		= push_swap
+BONUS_NAME	= checker
 
-SRCS = utils.c \
-	parse_flags.c \
-	parse.c \
-	index.c \
-	disorder.c \
-	ops_swap.c \
-	ops_push.c \
-	ops_rotate.c \
-	ops_rev_rotate.c \
-	sort_simple.c \
-	sort_medium.c \
-	sort_complex.c \
-	bench.c \
-	main.c
+SHARED_SRCS	= parse.c parse_flags.c index.c disorder.c \
+			  ops_swap.c ops_push.c ops_rotate.c ops_rev_rotate.c \
+			  sort_simple.c sort_medium.c sort_complex.c \
+			  bench.c utils.c
 
-OBJS = $(SRCS:.c=.o)
+SRCS		= main.c $(SHARED_SRCS)
+BONUS_SRCS	= checker.c checker_utils.c $(SHARED_SRCS)
+
+OBJS		= $(SRCS:.c=.o)
+BONUS_OBJS	= $(BONUS_SRCS:.c=.o)
+
+CC			= cc
+CFLAGS		= -Wall -Wextra -Werror
+LIBFT_DIR	= libft
+LIBFT		= $(LIBFT_DIR)/libft.a
 
 all: $(NAME)
+
+$(NAME): $(LIBFT) $(OBJS)
+	$(CC) $(CFLAGS) $(OBJS) $(LIBFT) -o $(NAME)
+
+bonus: $(BONUS_NAME)
+
+$(BONUS_NAME): $(LIBFT) $(BONUS_OBJS)
+	$(CC) $(CFLAGS) $(BONUS_OBJS) $(LIBFT) -o $(BONUS_NAME)
 
 $(LIBFT):
 	$(MAKE) -C $(LIBFT_DIR)
 
-$(NAME): $(OBJS) $(LIBFT)
-	$(CC) $(CFLAGS) $(OBJS) -o $(NAME) $(LIBFT)
-
-%.o: %.c push_swap.h $(LIBFT_DIR)/libft.h
-	$(CC) $(CFLAGS) -c $< -o $@
-
 clean:
-	$(RM) $(OBJS)
 	$(MAKE) -C $(LIBFT_DIR) clean
+	rm -f $(OBJS) $(BONUS_OBJS)
 
 fclean: clean
-	$(RM) $(NAME)
 	$(MAKE) -C $(LIBFT_DIR) fclean
+	rm -f $(NAME) $(BONUS_NAME)
 
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all bonus clean fclean re

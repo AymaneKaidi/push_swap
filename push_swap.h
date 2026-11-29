@@ -6,7 +6,7 @@
 /*   By: akaidi <akaidi@student.1337.ma>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/18 16:20:01 by akaidi            #+#    #+#             */
-/*   Updated: 2026/11/25 11:18:47 by akaidi           ###   ########.fr       */
+/*   Updated: 2026/11/29 01:54:51 by akaidi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,5 +92,8 @@ void	sort_simple(t_ps *ps);
 void	sort_medium(t_ps *ps);
 void	sort_complex(t_ps *ps);
 void	print_bench(t_ps *ps);
+void	parse_numbers(t_ps *ps, const char *arg);
+int		exec_op(t_ps *ps, char *line);
+int		is_stack_sorted(t_stack *a);
 
 #endif

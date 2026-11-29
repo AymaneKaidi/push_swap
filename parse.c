@@ -6,7 +6,7 @@
 /*   By: akaidi <akaidi@student.1337.ma>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/20 23:14:32 by akaidi            #+#    #+#             */
-/*   Updated: 2026/11/22 18:10:54 by akaidi           ###   ########.fr       */
+/*   Updated: 2026/11/29 01:46:51 by akaidi           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,7 @@ static void	free_split(char **tokens)
 	free(tokens);
 }
 
-static void	parse_numbers(t_ps *ps, const char *arg)
+void	parse_numbers(t_ps *ps, const char *arg)
 {
 	char	**tokens;
 	int		i;
