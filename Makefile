@@ -12,10 +12,12 @@ BONUS_SRCS	= checker_bonus.c checker_utils_bonus.c $(SHARED_SRCS)
 OBJS		= $(SRCS:.c=.o)
 BONUS_OBJS	= $(BONUS_SRCS:.c=.o)
 
+HEADER		= push_swap.h
 CC			= cc
 CFLAGS		= -Wall -Wextra -Werror
 LIBFT_DIR	= libft
 LIBFT		= $(LIBFT_DIR)/libft.a
+LIBFT_H		= $(LIBFT_DIR)/libft.h
 
 all: $(NAME)
 
@@ -26,6 +28,9 @@ bonus: $(BONUS_NAME)
 
 $(BONUS_NAME): $(LIBFT) $(BONUS_OBJS)
 	$(CC) $(CFLAGS) $(BONUS_OBJS) $(LIBFT) -o $(BONUS_NAME)
+
+%.o: %.c $(HEADER) $(LIBFT_H)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(LIBFT):
 	$(MAKE) -C $(LIBFT_DIR)

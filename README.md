@@ -19,7 +19,7 @@ This project was developed collaboratively by two learners:
 * **`akaidi`**:
   * Core stack architecture (`t_node`, `t_stack` with `top`/`bottom` $O(1)$ tail access), coordinate compression (`index_stack`), and inversion-based disorder metric (`compute_disorder`).
   * Implementation of the 11 stack operations (`ops_*.c`), sorting engines (`sort_simple.c`, `sort_medium.c`, `sort_complex.c`), and adaptive strategy dispatcher.
-  * Benchmark telemetry (`bench.c`), build system (`Makefile`), and bonus `checker` (`checker.c`, `checker_utils.c`).
+  * Benchmark telemetry (`bench.c`), build system (`Makefile`), and bonus `checker` (`checker_bonus.c`, `checker_utils_bonus.c`).
 * **`ybouhadm`**:
   * Input validation, strict overflow/duplicate detection (`ft_atol_strict`), and CLI strategy/flag parsing (`parse.c`, `parse_flags.c`).
   * Edge-case testing, memory-leak verification, Norminette compliance audits, and complexity benchmarking across disorder regimes.
@@ -80,6 +80,7 @@ cat bench.txt
 ### 2. Disorder Metric (`compute_disorder`)
 Before any stack operation is executed, initial disorder $D \in [0, 1]$ is computed over all $\binom{n}{2} = \frac{n(n-1)}{2}$ index pairs:
 
+$$D = \frac{\text{mistakes}}{\text{total\_pairs}}, \quad \text{mistakes} = \#\{(i<j) : a[i] > a[j]\}, \quad \text{total\_pairs} = \frac{n(n-1)}{2}$$
 
 * $D = 0.0$ indicates an already sorted stack (0 moves emitted).
 * $D = 1.0$ indicates a strictly descending stack.
@@ -103,7 +104,7 @@ Within the `push_swap` cost model, time complexity measures the **total number o
 * **Mechanism:** Uses a sliding window of width $w = \lfloor 1.5\sqrt{n} \rfloor$ (`ft_isqrt(n) * 3 / 2`) with a moving threshold $i$:
   1. **Phase 1 (`A -> B`):** Elements with $\text{index} \le i$ are pushed to B and rotated to the bottom (`pb` + `rb`), while elements with $i < \text{index} \le i + w$ stay at the top (`pb`). Both branches increment $i$. Elements outside the window are skipped via `ra`. This constructs a pre-grouped hourglass distribution in Stack B.
   2. **Phase 2 (`B -> A`):** Repeatedly locates the maximum rank in B (guaranteed to lie within $O(\sqrt{n})$ positions of either `b.top` or `b.bottom`), brings it to `b.top` via shortest-path `rb` or `rrb`, and pushes it to A (`pa`).
-* **Upper Bound:** Both Phase 1 skips and Phase 2 extractions require $O(\sqrt{n})$ rotations per element across $n$ elements, giving an upper bound of $O(n\sqrt{n})$ operations and $O(1)$ extra space. Empirically, the $1.5\sqrt{n}$ constant balances Phase 1 rotations against Phase 2 extractions, achieving ~620–660 operations for $n = 100$ and ~4,800–5,100 for $n = 500$.
+* **Upper Bound:** Both Phase 1 skips and Phase 2 extractions require $O(\sqrt{n})$ rotations per element across $n$ elements, giving an upper bound of $O(n\sqrt{n})$ operations and $O(1)$ extra space. Empirically, the $1.5\sqrt{n}$ constant balances Phase 1 rotations against Phase 2 extractions, achieving ~540–650 operations for $n = 100$ (avg ≈ 580) and ~4,900–5,200 for $n = 500$ (avg ≈ 5,050).
 
 #### Complex Strategy (`sort_complex.c`) — $O(n \log n)$
 * **Mechanism:** Binary LSD Radix Sort operating on compressed indices $0 \dots n-1$. It computes $b_{\max} = \lceil \log_2 n \rceil$ bit positions and iterates from the least significant bit ($\text{bit} = 0$) to the most significant bit ($\text{bit} = b_{\max} - 1$). On each pass, all $n$ elements in A are inspected: if `(index >> bit) & 1 == 0`, the node is pushed to B (`pb`); otherwise it stays in A (`ra`). Stack B is then drained back onto A (`pa`), preserving relative stability from prior passes.
@@ -119,6 +120,20 @@ When `--adaptive` (or no strategy flag) is used, `push_swap` dispatches based on
    * *Rationale:* Moderately disordered inputs incur significant overhead under quadratic selection, whereas Butterfly Chunk Sort resolves partial order in fewer operations than full bit-by-bit Radix passes.
 3. **High Disorder ($D \ge 0.5$) $\rightarrow$ `sort_complex` ($O(n \log n)$):**
    * *Rationale:* Heavily randomized or reverse-biased inputs benefit from the deterministic $2n\lceil \log_2 n \rceil$ guarantee of Binary LSD Radix Sort, scaling cleanly without degradation.
+
+#### Measured data behind the thresholds
+
+Operation counts measured with `--bench` (random inputs: 20 runs each; partially sorted inputs: a sorted list with $k$ random swaps).
+
+| Input | $D$ | `--simple` | `--medium` | `--complex` | Adaptive picks |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| $n=100$, random | ≈ 50% | 1330–1562 | 538–645 | 1084 | medium or complex (boundary) |
+| $n=500$, random | ≈ 50% | 30149–33400 | 4928–5177 | 6784 | medium or complex (boundary) |
+| $n=100$, $k=10$ | 11.8% | 441 | — | — | simple |
+| $n=100$, $k=40$ | 31.8% | — | 496 | — | medium |
+| $n=500$, $k=10$ | 3.0% | 3018 | — | — | simple |
+
+Radix sort costs a fixed $2n\lceil\log_2 n\rceil$ regardless of input order, so it is predictable but never exploits partial order; the selection-based simple sort is cheap only when few elements need to move. The thresholds $0.2$ and $0.5$ are the regime boundaries given by the subject; the measurements above are what we used to decide which engine fits each regime.
 
 ---
 
