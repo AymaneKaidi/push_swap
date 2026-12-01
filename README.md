@@ -20,7 +20,7 @@ This project was developed collaboratively by two learners:
   * Core stack architecture (`t_node`, `t_stack` with `top`/`bottom` $O(1)$ tail access), coordinate compression (`index_stack`), and inversion-based disorder metric (`compute_disorder`).
   * Implementation of the 11 stack operations (`ops_*.c`), sorting engines (`sort_simple.c`, `sort_medium.c`, `sort_complex.c`), and adaptive strategy dispatcher.
   * Benchmark telemetry (`bench.c`), build system (`Makefile`), and bonus `checker` (`checker.c`, `checker_utils.c`).
-* **`<partner_login>`**:
+* **`ybouhadm`**:
   * Input validation, strict overflow/duplicate detection (`ft_atol_strict`), and CLI strategy/flag parsing (`parse.c`, `parse_flags.c`).
   * Edge-case testing, memory-leak verification, Norminette compliance audits, and complexity benchmarking across disorder regimes.
 

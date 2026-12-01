@@ -7,7 +7,7 @@ SHARED_SRCS	= parse.c parse_flags.c index.c disorder.c \
 			  bench.c utils.c
 
 SRCS		= main.c $(SHARED_SRCS)
-BONUS_SRCS	= checker.c checker_utils.c $(SHARED_SRCS)
+BONUS_SRCS	= checker_bonus.c checker_utils_bonus.c $(SHARED_SRCS)
 
 OBJS		= $(SRCS:.c=.o)
 BONUS_OBJS	= $(BONUS_SRCS:.c=.o)
